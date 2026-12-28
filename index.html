@@ -291,7 +291,7 @@
     <section id="projects" class="py-28 px-6" x-data="{ filter: 'all' }">
       <div class="max-w-6xl mx-auto">
         <h2 class="text-4xl font-bold text-center mb-4">Projects</h2>
-        <p class="text-center text-sm text-gray-500 dark:text-gray-400 mb-10">Live demos run on Render's free tier and may take up to a minute to wake up.</p>
+        <p class="text-center text-sm text-gray-500 dark:text-gray-400 mb-10">Some hosted demos may take up to a minute to wake up.</p>
 
         <div class="flex flex-wrap justify-center gap-3 mb-14" role="group" aria-label="Filter projects">
           <button type="button" data-filter="all" @click="filter = 'all'" :aria-pressed="(filter === 'all').toString()" aria-pressed="true"
@@ -309,6 +309,29 @@
         </div>
 
         <div class="grid md:grid-cols-2 gap-10">
+
+          <!-- VisionIQ -->
+          <article data-category="ai" x-show="filter === 'all' || filter === 'ai'"
+                   class="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition reveal">
+            <div class="h-48 bg-gradient-to-br from-indigo-500/20 to-sky-500/10 flex items-center justify-center px-6">
+              <p class="text-3xl font-bold text-indigo-700 dark:text-indigo-400 text-center">VisionIQ</p>
+            </div>
+            <div class="p-8 md:p-10 space-y-5">
+              <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">Python &amp; AI</span>
+              <h3 class="text-2xl font-bold">VisionIQ – Computer Vision &amp; Visual Analytics</h3>
+              <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                Computer vision workspace for image and video analysis, live camera detection, classification, colour segmentation and anomaly scoring. Built with authenticated private workspaces, asynchronous inference jobs, model monitoring and result exports.
+              </p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">Python • FastAPI • PyTorch • Next.js • TypeScript • PostgreSQL • Redis • Celery • Docker • Azure • Vercel</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Cloud preview: some inference and media features are temporarily unavailable.</p>
+              <div class="flex flex-wrap gap-4 pt-2">
+                <a href="https://github.com/Shameendudekula/VisionIQ" target="_blank" rel="noopener noreferrer"
+                   class="inline-block px-6 py-3 bg-primary text-white font-medium rounded-lg hover:bg-teal-700 transition">View Code</a>
+                <a href="https://visioniq-five.vercel.app/" target="_blank" rel="noopener noreferrer"
+                   class="inline-block px-6 py-3 border-2 border-primary text-primary dark:text-white font-medium rounded-lg hover:bg-primary hover:text-white transition">Hosted Preview</a>
+              </div>
+            </div>
+          </article>
 
           <!-- AI Agent Review Harness -->
           <article data-category="ai" x-show="filter === 'all' || filter === 'ai'"
