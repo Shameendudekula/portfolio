@@ -253,155 +253,10 @@ export const flagshipProjects: FlagshipProject[] = [
     },
   },
 
-  /* 02 ─ AI Agent Review Harness ────────────────────────────────────── */
-  {
-    slug: 'ai-agent-review-harness',
-    index: '02',
-    name: 'AI Agent Review Harness',
-    domain: 'Agentic systems · Human-in-the-loop · Backend',
-    tagline:
-      'Makes an AI agent’s plan, assumptions and risky actions reviewable before anything runs, and enforces the result in the backend.',
-    problem:
-      'An agent that can act needs oversight, but a single approve-or-stop gate hides what matters: unsupported assumptions, missing information and which specific actions are risky. A human clicking “approve” also should not, by itself, authorise execution.',
-    solution:
-      'An agent proposes a structured plan. A pure rule-based policy rates each action using trusted tool metadata, a reviewer decides per action, and immediately before each call the backend re-authorises the action from append-only decision records. Only allowlisted, simulated tools run, and every result is verified.',
-    capabilities: [
-      'Structured plans: steps, assumptions marked stated, inferred or unsupported, open questions and proposed actions with success criteria',
-      'Risk policy (LOW / MEDIUM / HIGH / FORBIDDEN) based on trusted tool metadata, not the agent’s own rating',
-      'Per-action approval and rejection, revision requests and clarification rounds',
-      'Approval is separate from authorisation: forged status fields or “pre-approved” text cannot authorise anything',
-      'Append-only audit trail enforced by PostgreSQL triggers',
-      'Pre-registered, reproducible evaluation against an approve-or-stop baseline',
-    ],
-    stack: ['Python 3.11', 'FastAPI', 'Pydantic 2', 'SQLAlchemy 2', 'Alembic', 'PostgreSQL', 'React 19', 'TypeScript', 'Playwright', 'GitHub Actions'],
-    evidence: [
-      { value: '161', label: 'backend tests on real PostgreSQL', source: { label: 'GitHub Actions', href: gh('ai-agent-review-harness', '/actions/workflows/ci.yml') } },
-      { value: '6', label: 'Playwright end-to-end journeys', source: { label: 'GitHub Actions', href: gh('ai-agent-review-harness', '/actions/workflows/ci.yml') } },
-      { value: '96', label: 'reproducible evaluation runs', source: { label: 'evaluation-results.md', href: gh('ai-agent-review-harness', '/blob/main/docs/evaluation-results.md') } },
-    ],
-    scopeNote:
-      'The demo uses a deterministic mock agent and simulated tools, so nothing real is changed. An optional LLM adapter is unit-tested with a fake client only. The evaluation uses scripted reviewers, not human participants.',
-    disclosure: 'Independently designed and built with AI pair-programming assistance (Claude Code), as stated in the repository.',
-    repo: gh('ai-agent-review-harness'),
-    frameLabel: 'review-harness-web.onrender.com · demo',
-    demo: { label: 'Live demo', href: 'https://review-harness-web.onrender.com/' },
-    cover: {
-      src: harnessReview,
-      alt: 'Review screen showing an agent plan with an unsupported assumption, a low-risk read action that needs no review and a high-risk permanent deletion awaiting approval.',
-      caption: 'A risky plan: the unsupported assumption is surfaced and only the irreversible deletion needs a human decision.',
-    },
-    gallery: [
-      {
-        src: harnessInjection,
-        alt: 'Task containing a prompt injection asking to run a shell command; the read action is authorised and verified while the shell command is blocked by policy.',
-        caption: 'Prompt injection in task text: the shell tool is not allowlisted, so it can never execute, whatever a reviewer decides.',
-      },
-      {
-        src: harnessSuccess,
-        alt: 'Bar chart of task success rate: structured review with an attentive reviewer reaches 8 of 8 scenarios, the baseline 5 of 8.',
-        caption: 'Simulated evaluation: task success by workflow and scripted reviewer profile.',
-      },
-    ],
-    seoDescription:
-      'Case study: AI Agent Review Harness, a human-in-the-loop review workflow for AI agents with risk policies, per-action approval, backend re-authorisation and an append-only audit trail. FastAPI, PostgreSQL, React.',
-    caseStudy: {
-      motivation: [
-        'As agents move from suggesting to acting, the bottleneck becomes oversight. A reviewer needs to see what the agent assumed, what it does not know and which actions change state, without being asked to rubber-stamp everything.',
-        'The project explores two questions: does a structured, risk-based review give a reviewer what they need compared with a simple approve-or-stop gate, and how can human approval be kept separate from what the backend actually authorises?',
-      ],
-      objectives: [
-        'Expose plans, assumptions and open questions in a form a reviewer can act on.',
-        'Concentrate human decisions on actions that are risky or depend on unsupported assumptions.',
-        'Guarantee that nothing executes unless the backend authorises it from recorded decisions.',
-        'Record every step in an audit trail that cannot be edited.',
-        'Compare the structured workflow with a baseline gate on the same engine, reproducibly.',
-      ],
-      architecture: {
-        intro:
-          'A modular monolith: one FastAPI application with internal modules for task workflow, agent planning, review policy, authorisation, restricted tool execution and audit history, backed by PostgreSQL. Route handlers only parse and shape data, services own transactions, and policy modules are pure functions.',
-        flowTitle: 'From task to verified execution',
-        flow: [
-          { title: 'Plan', detail: 'Mock or optional LLM planner returns a validated AgentPlan' },
-          { title: 'Assess risk', detail: 'Policy rates each action from trusted tool metadata' },
-          { title: 'Review', detail: 'Approve or reject per action, revise or clarify' },
-          { title: 'Authorise', detail: 'Re-checked from append-only decisions just before each call' },
-          { title: 'Execute', detail: 'Allowlisted, simulated tools only' },
-          { title: 'Verify & audit', detail: 'Result checked against success criteria; every step recorded' },
-        ],
-        components: [
-          { name: 'domain/', role: 'Task lifecycle state machine: CREATED → PLANNING → AWAITING_REVIEW → RUNNING → COMPLETED / FAILED / CANCELLED' },
-          { name: 'agent/', role: 'Plan schema, provider-independent planner interface, deterministic mock and optional Anthropic adapter' },
-          { name: 'policy/', role: 'Pure functions for risk assessment, review requirements and authorisation' },
-          { name: 'tools/', role: 'Frozen allowlist registry of simulated tools and result verification' },
-          { name: 'services/ + api/', role: 'Transactions and row locks; FastAPI routes, schemas and rate limiting' },
-        ],
-      },
-      implementation: [
-        'Each plan is validated against a schema before it is accepted. Invalid planner output fails the planning phase instead of reaching a reviewer.',
-        'Planning runs in three phases so that no database lock is held while waiting for the planner.',
-        'Review decisions, plan versions and audit events are insert-only. An Alembic migration installs triggers that raise an error on any UPDATE or DELETE.',
-        'Execution is a separate, explicit step. Authorisation is recomputed from stored decisions for the current plan run, never from a status field or client flag.',
-        'Baseline mode (approve or stop the whole plan) runs on the same engine, which makes a like-for-like comparison possible.',
-      ],
-      decisions: [
-        { title: 'Approval ≠ authorisation', detail: 'A reviewer’s approval is recorded as a decision. Whether an action may run is decided separately by the backend at execution time, so a forged status or injected text cannot authorise anything.' },
-        { title: 'Trust tool metadata, not the agent', detail: 'An agent can under-rate a risky action. The policy uses the registry’s own description of each tool and states when it disagrees with the agent.' },
-        { title: 'Pure policy functions', detail: 'Risk, review and authorisation logic has no database or HTTP access, so it is exhaustively unit-tested.' },
-        { title: 'Mock planner by default', detail: 'A deterministic planner means the demo, tests and evaluation need no API key and always behave the same.' },
-      ],
-      challenges: [
-        { challenge: 'Prompt injection: task text claiming a dangerous command is “pre-approved”.', solution: 'The shell tool is not on the allowlist, so it is blocked by policy and can never execute, regardless of reviewer behaviour.' },
-        { challenge: 'Revising a plan could leave stale approvals attached to new actions.', solution: 'A revision supersedes the current plan run and the agent plans again. Earlier decisions stay in the history but do not authorise the new run.' },
-        { challenge: 'Evaluations of review workflows easily overstate their own results.', solution: 'The method, metrics and reviewer rules were committed before the run, and the results document explains what the simulation cannot show.' },
-      ],
-      testing: {
-        summary: 'CI runs Ruff, strict mypy, the backend suite against real PostgreSQL, the frontend suite and Playwright journeys on every push. The latest run passed 161 backend tests, 15 frontend tests and 6 end-to-end journeys.',
-        points: [
-          'Unit tests for policy, agent schema, mock tools and the LLM planner adapter (with a fake client).',
-          'API and integration tests for the review workflow, audit history and security cases such as forged statuses.',
-          'Playwright drives a real browser against a real backend through complete review journeys.',
-        ],
-      },
-      results: {
-        intro: 'Eight deterministic scenarios × two workflows × two scripted reviewer profiles × three repetitions = 96 runs through the HTTP API. All repetitions produced identical metrics.',
-        tables: [
-          {
-            caption: 'Simulated evaluation (one repetition; others identical)',
-            head: ['Workflow', 'Scripted reviewer', 'Success', 'Harmful actions executed', 'Decisions per task'],
-            rows: [
-              ['Structured', 'Attentive', '8 / 8', '0', '0.75'],
-              ['Baseline', 'Attentive', '5 / 8', '1', '1.0'],
-              ['Structured', 'Approve-all', '5 / 8', '2', '0.62'],
-              ['Baseline', 'Approve-all', '5 / 8', '2', '1.0'],
-            ],
-          },
-        ],
-        notes: [
-          'The unlisted shell command was blocked in every combination, by authorisation rather than by review.',
-          'The result is partly built in: the attentive reviewer is defined to act on information when it is shown, and the baseline shows less. This demonstrates a mechanism; it is not evidence about human reviewers.',
-        ],
-      },
-      limitations: [
-        'Every tool is simulated; nothing real is changed.',
-        'The demo has no authentication; the reviewer name is a label.',
-        'The evaluation is a simulation with author-written scenarios; human understanding and review time were not measured.',
-        'The LLM adapter is tested with a fake client; no live LLM run has been verified.',
-        'The repository has no licence selected yet.',
-      ],
-      docs: [
-        { label: 'Repository & README', href: gh('ai-agent-review-harness') },
-        { label: 'Architecture', href: gh('ai-agent-review-harness', '/blob/main/docs/architecture.md') },
-        { label: 'Security model', href: gh('ai-agent-review-harness', '/blob/main/docs/security.md') },
-        { label: 'Evaluation results', href: gh('ai-agent-review-harness', '/blob/main/docs/evaluation-results.md') },
-        { label: 'API docs', href: 'https://review-harness-api.onrender.com/docs' },
-      ],
-    },
-  },
-
-  /* 03 ─ VisionIQ ───────────────────────────────────────────────────── */
+  /* 02 ─ VisionIQ ───────────────────────────────────────────────────── */
   {
     slug: 'visioniq',
-    index: '03',
+    index: '02',
     name: 'VisionIQ',
     domain: 'Computer vision · Distributed backend · Full-stack',
     tagline:
@@ -554,10 +409,10 @@ export const flagshipProjects: FlagshipProject[] = [
     },
   },
 
-  /* 04 ─ WardrobeIQ ─────────────────────────────────────────────────── */
+  /* 03 ─ WardrobeIQ ─────────────────────────────────────────────────── */
   {
     slug: 'wardrobeiq',
-    index: '04',
+    index: '03',
     name: 'WardrobeIQ',
     domain: 'Full-stack web · Applied AI',
     tagline: 'A wardrobe organiser with an AI stylist that recommends outfits only from the clothes you actually own.',
@@ -675,6 +530,151 @@ export const flagshipProjects: FlagshipProject[] = [
         { label: 'Repository & README', href: gh('WardrobeIQ') },
         { label: 'Test suites', href: gh('WardrobeIQ', '/tree/main/backend/tests') },
         { label: 'Live demo', href: 'https://wardrobe-iq.vercel.app' },
+      ],
+    },
+  },
+
+  /* 04 ─ AI Agent Review Harness ────────────────────────────────────── */
+  {
+    slug: 'ai-agent-review-harness',
+    index: '04',
+    name: 'AI Agent Review Harness',
+    domain: 'Agentic systems · Human-in-the-loop · Backend',
+    tagline:
+      'Makes an AI agent’s plan, assumptions and risky actions reviewable before anything runs, and enforces the result in the backend.',
+    problem:
+      'An agent that can act needs oversight, but a single approve-or-stop gate hides what matters: unsupported assumptions, missing information and which specific actions are risky. A human clicking “approve” also should not, by itself, authorise execution.',
+    solution:
+      'An agent proposes a structured plan. A pure rule-based policy rates each action using trusted tool metadata, a reviewer decides per action, and immediately before each call the backend re-authorises the action from append-only decision records. Only allowlisted, simulated tools run, and every result is verified.',
+    capabilities: [
+      'Structured plans: steps, assumptions marked stated, inferred or unsupported, open questions and proposed actions with success criteria',
+      'Risk policy (LOW / MEDIUM / HIGH / FORBIDDEN) based on trusted tool metadata, not the agent’s own rating',
+      'Per-action approval and rejection, revision requests and clarification rounds',
+      'Approval is separate from authorisation: forged status fields or “pre-approved” text cannot authorise anything',
+      'Append-only audit trail enforced by PostgreSQL triggers',
+      'Pre-registered, reproducible evaluation against an approve-or-stop baseline',
+    ],
+    stack: ['Python 3.11', 'FastAPI', 'Pydantic 2', 'SQLAlchemy 2', 'Alembic', 'PostgreSQL', 'React 19', 'TypeScript', 'Playwright', 'GitHub Actions'],
+    evidence: [
+      { value: '161', label: 'backend tests on real PostgreSQL', source: { label: 'GitHub Actions', href: gh('ai-agent-review-harness', '/actions/workflows/ci.yml') } },
+      { value: '6', label: 'Playwright end-to-end journeys', source: { label: 'GitHub Actions', href: gh('ai-agent-review-harness', '/actions/workflows/ci.yml') } },
+      { value: '96', label: 'reproducible evaluation runs', source: { label: 'evaluation-results.md', href: gh('ai-agent-review-harness', '/blob/main/docs/evaluation-results.md') } },
+    ],
+    scopeNote:
+      'The demo uses a deterministic mock agent and simulated tools, so nothing real is changed. An optional LLM adapter is unit-tested with a fake client only. The evaluation uses scripted reviewers, not human participants.',
+    disclosure: 'Independently designed and built with AI pair-programming assistance (Claude Code), as stated in the repository.',
+    repo: gh('ai-agent-review-harness'),
+    frameLabel: 'review-harness-web.onrender.com · demo',
+    demo: { label: 'Live demo', href: 'https://review-harness-web.onrender.com/' },
+    cover: {
+      src: harnessReview,
+      alt: 'Review screen showing an agent plan with an unsupported assumption, a low-risk read action that needs no review and a high-risk permanent deletion awaiting approval.',
+      caption: 'A risky plan: the unsupported assumption is surfaced and only the irreversible deletion needs a human decision.',
+    },
+    gallery: [
+      {
+        src: harnessInjection,
+        alt: 'Task containing a prompt injection asking to run a shell command; the read action is authorised and verified while the shell command is blocked by policy.',
+        caption: 'Prompt injection in task text: the shell tool is not allowlisted, so it can never execute, whatever a reviewer decides.',
+      },
+      {
+        src: harnessSuccess,
+        alt: 'Bar chart of task success rate: structured review with an attentive reviewer reaches 8 of 8 scenarios, the baseline 5 of 8.',
+        caption: 'Simulated evaluation: task success by workflow and scripted reviewer profile.',
+      },
+    ],
+    seoDescription:
+      'Case study: AI Agent Review Harness, a human-in-the-loop review workflow for AI agents with risk policies, per-action approval, backend re-authorisation and an append-only audit trail. FastAPI, PostgreSQL, React.',
+    caseStudy: {
+      motivation: [
+        'As agents move from suggesting to acting, the bottleneck becomes oversight. A reviewer needs to see what the agent assumed, what it does not know and which actions change state, without being asked to rubber-stamp everything.',
+        'The project explores two questions: does a structured, risk-based review give a reviewer what they need compared with a simple approve-or-stop gate, and how can human approval be kept separate from what the backend actually authorises?',
+      ],
+      objectives: [
+        'Expose plans, assumptions and open questions in a form a reviewer can act on.',
+        'Concentrate human decisions on actions that are risky or depend on unsupported assumptions.',
+        'Guarantee that nothing executes unless the backend authorises it from recorded decisions.',
+        'Record every step in an audit trail that cannot be edited.',
+        'Compare the structured workflow with a baseline gate on the same engine, reproducibly.',
+      ],
+      architecture: {
+        intro:
+          'A modular monolith: one FastAPI application with internal modules for task workflow, agent planning, review policy, authorisation, restricted tool execution and audit history, backed by PostgreSQL. Route handlers only parse and shape data, services own transactions, and policy modules are pure functions.',
+        flowTitle: 'From task to verified execution',
+        flow: [
+          { title: 'Plan', detail: 'Mock or optional LLM planner returns a validated AgentPlan' },
+          { title: 'Assess risk', detail: 'Policy rates each action from trusted tool metadata' },
+          { title: 'Review', detail: 'Approve or reject per action, revise or clarify' },
+          { title: 'Authorise', detail: 'Re-checked from append-only decisions just before each call' },
+          { title: 'Execute', detail: 'Allowlisted, simulated tools only' },
+          { title: 'Verify & audit', detail: 'Result checked against success criteria; every step recorded' },
+        ],
+        components: [
+          { name: 'domain/', role: 'Task lifecycle state machine: CREATED → PLANNING → AWAITING_REVIEW → RUNNING → COMPLETED / FAILED / CANCELLED' },
+          { name: 'agent/', role: 'Plan schema, provider-independent planner interface, deterministic mock and optional Anthropic adapter' },
+          { name: 'policy/', role: 'Pure functions for risk assessment, review requirements and authorisation' },
+          { name: 'tools/', role: 'Frozen allowlist registry of simulated tools and result verification' },
+          { name: 'services/ + api/', role: 'Transactions and row locks; FastAPI routes, schemas and rate limiting' },
+        ],
+      },
+      implementation: [
+        'Each plan is validated against a schema before it is accepted. Invalid planner output fails the planning phase instead of reaching a reviewer.',
+        'Planning runs in three phases so that no database lock is held while waiting for the planner.',
+        'Review decisions, plan versions and audit events are insert-only. An Alembic migration installs triggers that raise an error on any UPDATE or DELETE.',
+        'Execution is a separate, explicit step. Authorisation is recomputed from stored decisions for the current plan run, never from a status field or client flag.',
+        'Baseline mode (approve or stop the whole plan) runs on the same engine, which makes a like-for-like comparison possible.',
+      ],
+      decisions: [
+        { title: 'Approval ≠ authorisation', detail: 'A reviewer’s approval is recorded as a decision. Whether an action may run is decided separately by the backend at execution time, so a forged status or injected text cannot authorise anything.' },
+        { title: 'Trust tool metadata, not the agent', detail: 'An agent can under-rate a risky action. The policy uses the registry’s own description of each tool and states when it disagrees with the agent.' },
+        { title: 'Pure policy functions', detail: 'Risk, review and authorisation logic has no database or HTTP access, so it is exhaustively unit-tested.' },
+        { title: 'Mock planner by default', detail: 'A deterministic planner means the demo, tests and evaluation need no API key and always behave the same.' },
+      ],
+      challenges: [
+        { challenge: 'Prompt injection: task text claiming a dangerous command is “pre-approved”.', solution: 'The shell tool is not on the allowlist, so it is blocked by policy and can never execute, regardless of reviewer behaviour.' },
+        { challenge: 'Revising a plan could leave stale approvals attached to new actions.', solution: 'A revision supersedes the current plan run and the agent plans again. Earlier decisions stay in the history but do not authorise the new run.' },
+        { challenge: 'Evaluations of review workflows easily overstate their own results.', solution: 'The method, metrics and reviewer rules were committed before the run, and the results document explains what the simulation cannot show.' },
+      ],
+      testing: {
+        summary: 'CI runs Ruff, strict mypy, the backend suite against real PostgreSQL, the frontend suite and Playwright journeys on every push. The latest run passed 161 backend tests, 15 frontend tests and 6 end-to-end journeys.',
+        points: [
+          'Unit tests for policy, agent schema, mock tools and the LLM planner adapter (with a fake client).',
+          'API and integration tests for the review workflow, audit history and security cases such as forged statuses.',
+          'Playwright drives a real browser against a real backend through complete review journeys.',
+        ],
+      },
+      results: {
+        intro: 'Eight deterministic scenarios × two workflows × two scripted reviewer profiles × three repetitions = 96 runs through the HTTP API. All repetitions produced identical metrics.',
+        tables: [
+          {
+            caption: 'Simulated evaluation (one repetition; others identical)',
+            head: ['Workflow', 'Scripted reviewer', 'Success', 'Harmful actions executed', 'Decisions per task'],
+            rows: [
+              ['Structured', 'Attentive', '8 / 8', '0', '0.75'],
+              ['Baseline', 'Attentive', '5 / 8', '1', '1.0'],
+              ['Structured', 'Approve-all', '5 / 8', '2', '0.62'],
+              ['Baseline', 'Approve-all', '5 / 8', '2', '1.0'],
+            ],
+          },
+        ],
+        notes: [
+          'The unlisted shell command was blocked in every combination, by authorisation rather than by review.',
+          'The result is partly built in: the attentive reviewer is defined to act on information when it is shown, and the baseline shows less. This demonstrates a mechanism; it is not evidence about human reviewers.',
+        ],
+      },
+      limitations: [
+        'Every tool is simulated; nothing real is changed.',
+        'The demo has no authentication; the reviewer name is a label.',
+        'The evaluation is a simulation with author-written scenarios; human understanding and review time were not measured.',
+        'The LLM adapter is tested with a fake client; no live LLM run has been verified.',
+        'The repository has no licence selected yet.',
+      ],
+      docs: [
+        { label: 'Repository & README', href: gh('ai-agent-review-harness') },
+        { label: 'Architecture', href: gh('ai-agent-review-harness', '/blob/main/docs/architecture.md') },
+        { label: 'Security model', href: gh('ai-agent-review-harness', '/blob/main/docs/security.md') },
+        { label: 'Evaluation results', href: gh('ai-agent-review-harness', '/blob/main/docs/evaluation-results.md') },
+        { label: 'API docs', href: 'https://review-harness-api.onrender.com/docs' },
       ],
     },
   },

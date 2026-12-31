@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import { site, focusAreas } from '../data/site';
-import { flagshipProjects } from '../data/projects';
+import { site, experience } from '../data/site';
+import ProjectShowcase from './ProjectShowcase.astro';
+const internship = experience.find((entry) => entry.certificate);
 
 /* Headline split into words for the staggered entrance; the full sentence is
    also given once as plain text for assistive technology. */
-const headline = 'Building reliable software, intelligent systems and real‑world engineering solutions.';
-const highlight = new Set(['intelligent', 'systems']);
+const headline = 'I build full-stack software for networks, vision and AI.';
+const highlight = new Set(['vision', 'AI.']);
 const words = headline.split(' ');
 
 /* Technologies used in the projects on this page (see the Skills section). */
@@ -54,9 +55,8 @@ const stack = [
       </h1>
 
       <p class="rise mt-6 max-w-2xl text-lg leading-8 text-muted" style="--d:3">
-        I study Computer Science and Engineering at JNTUA College of Engineering, Anantapur, and I am spending an exchange year at Blekinge
-        Institute of Technology in Sweden. I build full-stack Python systems, from telecom network simulations to AI-agent oversight and
-        computer vision, and I test and document them so others can check how they work.
+        What happens when a cell tower fails? Can an AI stylist stick to clothes you own?
+        I turn questions like these into working applications and share the design decisions, tests and trade-offs behind them.
       </p>
 
       <div class="rise mt-9 flex flex-wrap items-center gap-3" style="--d:4">
@@ -72,43 +72,17 @@ const stack = [
         </a>
         <a href="#contact" class="btn btn-secondary"><Icon name="mail" size={17} /> Contact</a>
       </div>
-      <p class="rise mt-5 text-sm text-subtle" style="--d:5">
-        Prefer a document? <a href={site.resume} class="link-arrow text-sm" target="_blank" rel="noopener">View my résumé (PDF)<span class="sr-only">, opens in a new tab</span></a>
+      <p class="rise mt-5 flex flex-col items-start text-sm text-subtle" style="--d:5">
+        <a href={site.resume} class="link-arrow text-sm" target="_blank" rel="noopener">View résumé (PDF)</a>
+        {internship?.certificate && (
+          <a href={internship.certificate} class="link-arrow mt-3 block text-sm" target="_blank" rel="noopener noreferrer">
+            Infosys Springboard · Internship completion certificate ↗
+          </a>
+        )}
       </p>
     </div>
 
-    <aside class="rise lg:col-span-5 lg:pt-2" style="--d:3" aria-labelledby="index-title">
-      <div class="border-beam shadow-card">
-      <div class="card overflow-hidden">
-        <div class="flex items-center justify-between border-b border-line px-5 py-3">
-          <h2 id="index-title" class="eyebrow !text-ink">Flagship work</h2>
-          <span class="eyebrow">04 projects</span>
-        </div>
-        <ol>
-          {
-            flagshipProjects.map((p, i) => (
-              <li class="rise border-b border-line last:border-0" style={`--d:${5 + i}`}>
-                <a href={`#${p.slug}`} class="spotlight group flex items-start gap-4 px-5 py-4 transition-colors hover:bg-surface-2">
-                  <span class="pt-0.5 font-mono text-xs text-subtle">{p.index}</span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block font-semibold text-ink">{p.name}</span>
-                    <span class="mt-0.5 block text-sm leading-5 text-muted">{p.domain}</span>
-                  </span>
-                  <Icon name="arrow-right" size={16} class="mt-1 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink" />
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="border-t border-line bg-surface-2 px-5 py-4">
-          <p class="eyebrow">Focus areas</p>
-          <ul class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Focus areas">
-            {focusAreas.map((f) => <li class="tag">{f}</li>)}
-          </ul>
-        </div>
-      </div>
-      </div>
-    </aside>
+    <ProjectShowcase />
   </div>
 
   <div class="rise border-t border-line bg-bg/60 backdrop-blur-[2px]" style="--d:7">

@@ -22,13 +22,6 @@ export const site = {
   },
 } as const;
 
-export const focusAreas = [
-  'Backend & API engineering',
-  'Telecom network resilience',
-  'Agentic systems & automation',
-  'Computer vision',
-] as const;
-
 export interface EducationEntry {
   institution: string;
   detail: string;
@@ -73,8 +66,8 @@ export const experience: ExperienceEntry[] = [
     organisation: 'Infosys Springboard Virtual Internship 7.0 (Batch 1)',
     period: '29 Jun – 31 Aug 2026',
     summary:
-      'Worked in a team on HireHelper, a mentor-guided software project, following Agile practices and collaborative development workflows.',
-    certificate: 'https://drive.google.com/file/d/12Y1w5G96LG0sd4on8yUq0AgFYJ7zFkl1/view',
+      'Completed the internship with a team project called HireHelper. We worked with a mentor and followed Agile practices.',
+    certificate: 'https://drive.google.com/file/d/12Y1w5G96LG0sd4on8yUq0AgFYJ7zFkl1/view?usp=drivesdk',
   },
 ];
 

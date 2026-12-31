@@ -12,8 +12,8 @@ It is a static site built with [Astro](https://astro.build) and Tailwind CSS, wi
 
 | Section | Content |
 | --- | --- |
-| Hero | Positioning, education summary, calls to action (projects, GitHub, LinkedIn, contact, résumé) and an index of flagship projects |
-| Selected work | Four flagship projects in a fixed order: **RANResilience**, **AI Agent Review Harness**, **VisionIQ**, **WardrobeIQ**. Each shows the problem, approach, capabilities, verified evidence, stack, scope note and a real screenshot |
+| Hero | Positioning, education summary, calls to action (projects, GitHub, LinkedIn, contact, résumé) and a keyboard-accessible project preview with reduced-motion support and an Infosys completion certificate link |
+| Selected work | Four flagship projects in a fixed order: **RANResilience**, **VisionIQ**, **WardrobeIQ**, **AI Agent Review Harness**. Each shows the problem, approach, capabilities, verified evidence, stack, scope note and a real screenshot |
 | Case studies | `/projects/<slug>/` for each flagship: problem, objectives, architecture with a flow diagram, implementation, decisions, challenges, testing, verified results, limitations and documentation links |
 | Other projects | Smaller and earlier work with repository and demo links |
 | Skills | Grouped by area; each skill names the projects that demonstrate it (no self-ratings) |
