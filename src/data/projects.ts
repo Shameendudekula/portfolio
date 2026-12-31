@@ -559,28 +559,29 @@ export const flagshipProjects: FlagshipProject[] = [
     slug: 'wardrobeiq',
     index: '04',
     name: 'WardrobeIQ',
-    domain: 'Full-stack web · Product engineering',
-    tagline: 'A wardrobe organiser and outfit planner that works only from the clothes you actually own.',
+    domain: 'Full-stack web · Applied AI',
+    tagline: 'A wardrobe organiser with an AI stylist that recommends outfits only from the clothes you actually own.',
     problem:
       'People forget what they own, rewear the same few items and plan outfits without thinking about the weather or the occasion. A useful tool needs a quick way to catalogue clothes, see what goes unworn and plan around real days.',
     solution:
-      'An Express and MongoDB application with a dependency-free HTML, CSS and JavaScript frontend. It provides a searchable catalogue with rich item metadata, wear tracking, weather context, voice commands and a 32-language dashboard. Outfit suggestions come from a configurable language-model provider and are validated on the server, so they can only reference items the user owns.',
+      'An Express and MongoDB application with a dependency-free HTML, CSS and JavaScript frontend. It provides a searchable catalogue with rich item metadata, wear tracking, weather context, voice commands and a 32-language dashboard. Outfit recommendations come from a large language model (Google Gemini in the live demo) through a provider layer that also supports Anthropic and OpenAI-compatible APIs. Every recommendation is validated on the server, so it can only reference items the user owns.',
     capabilities: [
       'Wardrobe catalogue: photos, categories, colours, formality, seasons, pattern, material and notes, with search and filters',
       'Wear tracking, an outfit history timeline and a “not worn in 30 days” view',
+      'AI stylist: a plain-language request (“something for a presentation tomorrow”) returns up to five outfits from your own items, each with an explanation',
       'Occasion-based outfit planning with five-day weather forecasts',
       'Suggestions reference per-request labels, never database IDs, so they cannot include items you do not own',
       'Voice commands and a dashboard available in 32 languages',
       'JWT and bcrypt authentication, per-user scoping, rate limits and content-sniffed uploads',
     ],
-    stack: ['Node.js', 'Express', 'MongoDB', 'Mongoose', 'JavaScript', 'HTML & CSS', 'Zod', 'JWT', 'node:test', 'Vercel'],
+    stack: ['Node.js', 'Express', 'MongoDB', 'Mongoose', 'Gemini API', 'JavaScript', 'HTML & CSS', 'Zod', 'JWT', 'node:test', 'Vercel'],
     evidence: [
       { value: '69', label: 'tests passing locally (no CI configured)', source: { label: 'Test suites', href: gh('WardrobeIQ', '/tree/main/backend/tests') } },
       { value: '32', label: 'dashboard languages', source: { label: 'README', href: gh('WardrobeIQ') } },
       { value: '6', label: 'data models', source: { label: 'models/', href: gh('WardrobeIQ', '/tree/main/backend/models') } },
     ],
     scopeNote:
-      'Outfit suggestions need an external model provider: the live demo uses a free tier with tight rate limits. Rate limits are in-memory, and item images are public by ID.',
+      'AI recommendations run on the free Gemini tier, which has tight rate limits: on 31 December 2026 one request on the live demo took about 27 seconds and another took over two minutes. Rate limits are in-memory, and item images are public by ID.',
     repo: gh('WardrobeIQ'),
     frameLabel: 'WardrobeIQ · local run with demo data',
     demo: { label: 'Live demo', href: 'https://wardrobe-iq.vercel.app' },
@@ -591,11 +592,11 @@ export const flagshipProjects: FlagshipProject[] = [
     },
     gallery: [],
     seoDescription:
-      'Case study: WardrobeIQ, a full-stack wardrobe organiser and outfit planner built with Node.js, Express and MongoDB, with server-side validated outfit suggestions.',
+      'Case study: WardrobeIQ, a full-stack wardrobe organiser with an AI stylist, built with Node.js, Express and MongoDB, whose outfit recommendations are validated on the server against the user’s own items.',
     caseStudy: {
       motivation: [
         'Most outfit decisions are made in a hurry, from memory, and without checking the forecast. Meanwhile, much of a wardrobe goes unworn.',
-        'WardrobeIQ started as a CRUD app for clothing items and grew into an outfit planner. The engineering focus is on keeping suggestions grounded in the user’s real wardrobe and treating every external input as untrusted.',
+        'WardrobeIQ started as a CRUD app for clothing items and grew into an outfit planner with an AI stylist. The engineering focus is on keeping suggestions grounded in the user’s real wardrobe and treating every external input as untrusted.',
       ],
       objectives: [
         'Make cataloguing clothes quick and the catalogue easy to search and filter.',
@@ -656,7 +657,7 @@ export const flagshipProjects: FlagshipProject[] = [
             head: ['Check', 'Result'],
             rows: [
               ['Automated test suite (node:test, in-memory MongoDB)', '69 / 69 passed, run locally'],
-              ['Live demo', 'Online; end-to-end suggestion flow verified with the Gemini free tier (per README)'],
+              ['Live demo', 'Online. On 31 December 2026 a request on the live demo returned an AI-generated outfit (aiUsed: true, Gemini, mock provider off) that used only the test account’s own items'],
               ['Anthropic and OpenAI providers', 'Tested against a fake server only'],
             ],
           },

@@ -50,10 +50,10 @@ export const education: EducationEntry[] = [
   {
     institution: 'JNTUA College of Engineering, Anantapur',
     detail: 'Jawaharlal Nehru Technological University Anantapur',
-    programme: 'Bachelor of Technology in Computer Science and Engineering',
-    period: '2023 – 2027',
+    programme: 'Bachelor of Technology in Computer Science and Engineering, with final-year studies at BTH',
+    period: '2023 – 2026',
     place: 'India',
-    status: 'In progress',
+    status: 'Final year at BTH',
   },
 ];
 
@@ -148,12 +148,13 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: 'ML & computer vision',
+    title: 'ML, AI & computer vision',
     items: [
       { name: 'PyTorch & torchvision', evidence: ['VisionIQ'] },
       { name: 'Object detection & tracking', evidence: ['VisionIQ (Faster R-CNN, Kalman filter)'] },
       { name: 'scikit-learn', evidence: ['Real Estate Valuation', 'XMENTOR'] },
       { name: 'Explainable AI (SHAP, LIME)', evidence: ['XMENTOR'] },
+      { name: 'LLM integration (Gemini, structured output)', evidence: ['WardrobeIQ'] },
     ],
   },
   {
