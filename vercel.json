@@ -3,5 +3,12 @@
   "framework": "astro",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/Shameen_Resume.pdf",
+      "destination": "/resume.pdf",
+      "permanent": true
+    }
+  ]
 }

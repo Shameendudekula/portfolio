@@ -73,6 +73,12 @@ import { certificates, education, experience, site } from '../data/site';
                   <p class="text-sm text-subtle">{x.organisation}</p>
                   <p class="mt-2 text-[0.9375rem] leading-6 text-muted">{x.summary}</p>
                   {x.note && <p class="mt-2 text-sm text-subtle">{x.note}</p>}
+                  {x.certificate && (
+                    <a href={x.certificate} class="link-arrow mt-3 text-sm" target="_blank" rel="noopener noreferrer">
+                      Certificate of completion<span class="sr-only">: {x.organisation} (opens in a new tab)</span>
+                      <Icon name="arrow-up-right" size={14} class="icon-shift-diag" />
+                    </a>
+                  )}
                 </li>
               ))
             }

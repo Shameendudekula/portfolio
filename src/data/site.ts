@@ -1,6 +1,6 @@
 /**
  * Profile content. Every entry here is sourced from the existing portfolio,
- * the CV in public/Shameen_Resume.pdf, or public GitHub repositories.
+ * the CV in public/resume.pdf, or public GitHub repositories.
  */
 
 export const site = {
@@ -13,7 +13,7 @@ export const site = {
   role: 'Computer Science & Engineering student',
   location: 'Karlskrona, Sweden',
   email: 'dudekulasha2006@gmail.com',
-  resume: '/Shameen_Resume.pdf',
+  resume: '/resume.pdf',
   availability: 'Open to internships, graduate roles and collaborations',
   links: {
     github: 'https://github.com/Shameendudekula',
@@ -63,16 +63,18 @@ export interface ExperienceEntry {
   period: string;
   summary: string;
   note?: string;
+  /** Link to the certificate, if one has been issued. */
+  certificate?: string;
 }
 
 export const experience: ExperienceEntry[] = [
   {
     role: 'Virtual Intern',
     organisation: 'Infosys Springboard Virtual Internship 7.0 (Batch 1)',
-    period: 'Jun 2026 – Aug 2026',
+    period: '29 Jun – 31 Aug 2026',
     summary:
       'Worked in a team on HireHelper, a mentor-guided software project, following Agile practices and collaborative development workflows.',
-    note: 'Completed; official certificate pending issuance.',
+    certificate: 'https://drive.google.com/file/d/12Y1w5G96LG0sd4on8yUq0AgFYJ7zFkl1/view',
   },
 ];
 
