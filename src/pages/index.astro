@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import FlagshipFeature from '../components/FlagshipFeature.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import MoreProjects from '../components/MoreProjects.astro';
+import Skills from '../components/Skills.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import { flagshipProjects } from '../data/projects';
+import { site } from '../data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.name,
+    alternateName: 'Shameen Dudekula',
+    url: site.url,
+    email: `mailto:${site.email}`,
+    jobTitle: 'Computer Science and Engineering student',
+    address: { '@type': 'PostalAddress', addressLocality: 'Karlskrona', addressCountry: 'SE' },
+    affiliation: [
+      { '@type': 'CollegeOrUniversity', name: 'Blekinge Institute of Technology', url: 'https://www.bth.se' },
+      { '@type': 'CollegeOrUniversity', name: 'JNTUA College of Engineering, Anantapur' },
+    ],
+    knowsAbout: ['Backend engineering', 'FastAPI', 'Python', 'Telecommunications network resilience', 'Agentic systems', 'Computer vision', 'Software testing'],
+    sameAs: [site.links.github, site.links.linkedin],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.title,
+    url: site.url,
+  },
+];
+---
+
+<Base home jsonLd={jsonLd}>
+  <Hero />
+
+  <section id="work" aria-labelledby="work-title" class="py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading
+        id="work"
+        eyebrow="Selected work"
+        title="Four projects, built and tested end to end"
+        intro="Each figure below links to its source, such as a CI run, a test suite or a committed results file. Case studies cover architecture, decisions, testing and limitations."
+      />
+      {flagshipProjects.map((project, i) => <FlagshipFeature project={project} reverse={i % 2 === 1} />)}
+    </div>
+  </section>
+
+  <MoreProjects />
+  <Skills />
+  <About />
+  <Contact />
+</Base>

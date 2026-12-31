@@ -1,0 +1,94 @@
+---
+import BrowserFrame from './BrowserFrame.astro';
+import EvidenceStrip from './EvidenceStrip.astro';
+import Icon from './Icon.astro';
+import TagList from './TagList.astro';
+import type { FlagshipProject } from '../data/projects';
+
+interface Props {
+  project: FlagshipProject;
+  reverse?: boolean;
+}
+
+const { project: p, reverse = false } = Astro.props;
+const titleId = `${p.slug}-title`;
+---
+
+<article id={p.slug} aria-labelledby={titleId} class="group reveal scroll-mt-24 border-t border-line py-14 first:border-t-0 first:pt-0 sm:py-20">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+    <div class:list={['lg:col-span-5', reverse && 'lg:order-2']}>
+      <p class="flex items-center gap-3">
+        <span class="font-mono text-sm font-medium text-accent">{p.index}</span>
+        <span class="h-px w-8 bg-line-strong" aria-hidden="true"></span>
+        <span class="eyebrow">{p.domain}</span>
+      </p>
+      <h3 id={titleId} class="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-[2.5rem] sm:leading-[1.1]">{p.name}</h3>
+      <p class="mt-4 text-lg leading-8 text-muted">{p.tagline}</p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href={`/projects/${p.slug}/`} class="btn btn-primary">
+          Read case study<span class="sr-only">: {p.name}</span>
+          <Icon name="arrow-right" size={17} class="icon-shift" />
+        </a>
+        <a href={p.repo} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <Icon name="github" size={17} /> Source<span class="sr-only"> code for {p.name} on GitHub (opens in a new tab)</span>
+        </a>
+        {
+          p.demo && (
+            <a href={p.demo.href} class="link-arrow px-1 text-[0.9375rem]" target="_blank" rel="noopener noreferrer">
+              {p.demo.label}
+              <span class="sr-only"> for {p.name} (opens in a new tab)</span>
+              <Icon name="arrow-up-right" size={16} class="icon-shift-diag" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <div class:list={['lg:col-span-7', reverse && 'lg:order-1']}>
+      <BrowserFrame
+        shot={p.cover}
+        label={p.frameLabel}
+        sizes="(min-width: 1216px) 680px, (min-width: 1024px) 56vw, 100vw"
+        tilt
+        frameIn
+        vt={`shot-${p.slug}`}
+      />
+    </div>
+  </div>
+
+  <div class="mt-10 grid grid-cols-1 gap-8 border-t border-dashed border-line pt-8 md:grid-cols-3 md:gap-10">
+    <div>
+      <h4 class="eyebrow">Problem</h4>
+      <p class="mt-2.5 text-[0.9375rem] leading-7 text-muted">{p.problem}</p>
+    </div>
+    <div>
+      <h4 class="eyebrow">Approach</h4>
+      <p class="mt-2.5 text-[0.9375rem] leading-7 text-muted">{p.solution}</p>
+    </div>
+    <div>
+      <h4 class="eyebrow">Key capabilities</h4>
+      <ul class="mt-2.5 space-y-2">
+        {
+          p.capabilities.slice(0, 4).map((c) => (
+            <li class="flex gap-2.5 text-[0.9375rem] leading-6 text-muted">
+              <Icon name="check" size={16} class="mt-1 text-accent" />
+              <span>{c}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+    <EvidenceStrip items={p.evidence} class="lg:col-span-7" />
+    <div class="lg:col-span-5">
+      <TagList items={p.stack} label={`${p.name} technology stack`} />
+      <p class="mt-4 flex gap-2 text-[0.8125rem] leading-5 text-subtle">
+        <Icon name="info" size={15} class="mt-0.5" />
+        <span>{p.scopeNote}</span>
+      </p>
+    </div>
+  </div>
+</article>

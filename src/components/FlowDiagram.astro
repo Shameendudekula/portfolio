@@ -1,0 +1,34 @@
+---
+import type { FlowStep } from '../data/projects';
+
+interface Props {
+  title: string;
+  steps: FlowStep[];
+}
+
+const { title, steps } = Astro.props;
+const cols = steps.length >= 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-5';
+---
+
+<figure class="m-0">
+  <figcaption class="eyebrow mb-3">{title}</figcaption>
+  <ol class:list={['grid grid-cols-1 gap-0 sm:grid-cols-2 lg:gap-3', cols]}>
+    {
+      steps.map((step, i) => (
+        <li style={`--i:${i}`} class="stagger-item relative flex gap-4 pb-6 last:pb-0 sm:pr-3 sm:pb-6 lg:flex-col lg:gap-0 lg:pr-0 lg:pb-0">
+          {/* connector: vertical on small screens, horizontal on large */}
+          {i < steps.length - 1 && (
+            <span aria-hidden="true" class="flow-line absolute top-9 bottom-0 left-[1.0625rem] w-px bg-line-strong sm:hidden lg:top-[1.0625rem] lg:right-[-0.75rem] lg:bottom-auto lg:left-9 lg:block lg:h-px lg:w-auto" />
+          )}
+          <span class="relative z-10 grid size-9 shrink-0 place-items-center rounded-md border border-line-strong bg-surface font-mono text-xs font-medium text-ink">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div class="min-w-0 lg:mt-3">
+            <p class="font-semibold leading-6 text-ink">{step.title}</p>
+            <p class="mt-1 text-sm leading-6 text-muted">{step.detail}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

@@ -1,0 +1,140 @@
+---
+import Icon from './Icon.astro';
+import { site, focusAreas } from '../data/site';
+import { flagshipProjects } from '../data/projects';
+
+/* Headline split into words for the staggered entrance; the full sentence is
+   also given once as plain text for assistive technology. */
+const headline = 'Building reliable software, intelligent systems and real‑world engineering solutions.';
+const highlight = new Set(['intelligent', 'systems']);
+const words = headline.split(' ');
+
+/* Technologies used in the projects on this page (see the Skills section). */
+const stack = [
+  'Python', 'TypeScript', 'FastAPI', 'React', 'Next.js', 'PostgreSQL', 'SQLAlchemy', 'Celery', 'Redis', 'PyTorch',
+  'Docker Compose', 'GitHub Actions', 'pytest', 'Playwright', 'Vitest', 'Tailwind CSS', 'Node.js', 'MongoDB', 'Vercel',
+];
+---
+
+<section aria-labelledby="hero-title" class="relative isolate overflow-hidden border-b border-line" data-hero>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="grid-spot pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <div class="container-page grid grid-cols-1 gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-24">
+    <div class="lg:col-span-7">
+      <p class="rise flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted" style="--d:0">
+        <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink">
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="ping absolute inset-0 rounded-full bg-ok opacity-40"></span>
+            <span class="relative m-auto size-1.5 rounded-full bg-ok"></span>
+          </span>
+          {site.availability}
+        </span>
+        <span class="inline-flex items-center gap-1.5"><Icon name="pin" size={15} />{site.location}</span>
+      </p>
+
+      <p class="rise mt-8 text-base font-semibold text-ink sm:text-lg" style="--d:1">
+        {site.name}<span class="font-normal text-muted"> — {site.role}, JNTUA · exchange at BTH</span>
+      </p>
+
+      <h1 id="hero-title" class="mt-3 max-w-[19ch] text-[2.375rem] leading-[1.06] font-semibold tracking-[-0.035em] text-ink sm:text-[3.25rem] lg:text-[3.75rem]">
+        <span class="sr-only">{headline}</span>
+        <span aria-hidden="true">
+          {
+            words.map((w, i) => (
+              <>
+                <span class:list={['word', highlight.has(w) && 'text-gradient']} style={`--w:${i}`}>
+                  {w}
+                </span>{' '}
+              </>
+            ))
+          }
+        </span>
+      </h1>
+
+      <p class="rise mt-6 max-w-2xl text-lg leading-8 text-muted" style="--d:3">
+        I study Computer Science and Engineering at JNTUA College of Engineering, Anantapur, and I am spending an exchange year at Blekinge
+        Institute of Technology in Sweden. I build full-stack Python systems, from telecom network simulations to AI-agent oversight and
+        computer vision, and I test and document them so others can check how they work.
+      </p>
+
+      <div class="rise mt-9 flex flex-wrap items-center gap-3" style="--d:4">
+        <a href="#work" class="btn btn-primary" data-magnetic>
+          Explore projects
+          <Icon name="arrow-right" size={17} class="icon-shift" />
+        </a>
+        <a href={site.links.github} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <Icon name="github" size={17} /> GitHub<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href={site.links.linkedin} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <Icon name="linkedin" size={17} /> LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href="#contact" class="btn btn-secondary"><Icon name="mail" size={17} /> Contact</a>
+      </div>
+      <p class="rise mt-5 text-sm text-subtle" style="--d:5">
+        Prefer a document? <a href={site.resume} class="link-arrow text-sm" target="_blank" rel="noopener">View my résumé (PDF)<span class="sr-only">, opens in a new tab</span></a>
+      </p>
+    </div>
+
+    <aside class="rise lg:col-span-5 lg:pt-2" style="--d:3" aria-labelledby="index-title">
+      <div class="border-beam shadow-card">
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-line px-5 py-3">
+          <h2 id="index-title" class="eyebrow !text-ink">Flagship work</h2>
+          <span class="eyebrow">04 projects</span>
+        </div>
+        <ol>
+          {
+            flagshipProjects.map((p, i) => (
+              <li class="rise border-b border-line last:border-0" style={`--d:${5 + i}`}>
+                <a href={`#${p.slug}`} class="spotlight group flex items-start gap-4 px-5 py-4 transition-colors hover:bg-surface-2">
+                  <span class="pt-0.5 font-mono text-xs text-subtle">{p.index}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-semibold text-ink">{p.name}</span>
+                    <span class="mt-0.5 block text-sm leading-5 text-muted">{p.domain}</span>
+                  </span>
+                  <Icon name="arrow-right" size={16} class="mt-1 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink" />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="border-t border-line bg-surface-2 px-5 py-4">
+          <p class="eyebrow">Focus areas</p>
+          <ul class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Focus areas">
+            {focusAreas.map((f) => <li class="tag">{f}</li>)}
+          </ul>
+        </div>
+      </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="rise border-t border-line bg-bg/60 backdrop-blur-[2px]" style="--d:7">
+    <div class="container-page flex items-center gap-5 py-4">
+      <p class="eyebrow hidden shrink-0 sm:block">Built with</p>
+      <div class="marquee min-w-0 flex-1">
+        <div class="marquee-track">
+          <ul class="marquee-list" aria-label="Technologies used in these projects">
+            {stack.map((t) => <li class="font-mono text-sm whitespace-nowrap text-muted">{t}</li>)}
+          </ul>
+          <ul class="marquee-list" aria-hidden="true">
+            {stack.map((t) => <li class="font-mono text-sm whitespace-nowrap text-muted">{t}</li>)}
+          </ul>
+        </div>
+      </div>
+      <button
+        type="button"
+        hidden
+        data-motion-toggle
+        aria-pressed="false"
+        class="group inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 font-mono text-xs text-muted transition-colors hover:border-line-strong hover:text-ink aria-pressed:text-ink"
+      >
+        <Icon name="pause" size={14} class="group-aria-pressed:hidden" />
+        <Icon name="play" size={14} class="hidden group-aria-pressed:block" />
+        <span data-motion-label>Pause motion</span>
+      </button>
+    </div>
+  </div>
+</section>

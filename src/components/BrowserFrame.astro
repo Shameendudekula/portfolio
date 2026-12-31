@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import type { Shot } from '../data/projects';
+
+interface Props {
+  shot: Shot;
+  /** Hint for responsive image selection. */
+  sizes?: string;
+  eager?: boolean;
+  label?: string;
+  showCaption?: boolean;
+  class?: string;
+  /** Tilt toward the cursor on hover. */
+  tilt?: boolean;
+  /** Tilt up into place as it scrolls into view. */
+  frameIn?: boolean;
+  /** view-transition-name shared with the same image on another page. */
+  vt?: string;
+}
+
+const {
+  shot,
+  sizes = '(min-width: 1024px) 720px, 100vw',
+  eager = false,
+  label,
+  showCaption = false,
+  class: className,
+  tilt = false,
+  frameIn = false,
+  vt,
+} = Astro.props;
+---
+
+<figure class:list={['m-0', frameIn && 'frame-in', className]} style={vt ? `view-transition-name:${vt}` : undefined}>
+  <div
+    class:list={['relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card', tilt && 'tilt']}
+    data-tilt={tilt ? '' : undefined}
+  >
+    <div class="flex h-8 items-center gap-1.5 border-b border-line bg-surface-2 px-3" aria-hidden="true">
+      <span class="size-2.5 rounded-full bg-line-strong"></span>
+      <span class="size-2.5 rounded-full bg-line-strong"></span>
+      <span class="size-2.5 rounded-full bg-line-strong"></span>
+      {label && <span class="ml-3 min-w-0 truncate font-mono text-[0.6875rem] text-subtle">{label}</span>}
+    </div>
+    <div class="shot-zoom overflow-hidden">
+      <Image
+        src={shot.src}
+        alt={shot.alt}
+        widths={[480, 800, 1200, 1600].filter((w) => w <= shot.src.width)}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="block h-auto w-full"
+      />
+    </div>
+  </div>
+  {showCaption && <figcaption class="mt-3 text-sm leading-6 text-subtle">{shot.caption}</figcaption>}
+</figure>

@@ -1,0 +1,162 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../data/site';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const prefix = home ? '' : '/';
+const nav = [
+  { id: 'work', label: 'Work' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header data-site-header class="sticky top-0 z-40 border-b border-transparent bg-bg/90 backdrop-blur-sm transition-colors data-[scrolled=true]:border-line">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={home ? '#top' : '/'} class="group flex min-h-11 items-center gap-3 rounded-md">
+      <span class="grid size-8 place-items-center rounded-md bg-ink font-mono text-xs font-semibold text-bg" aria-hidden="true">DS</span>
+      <span class="sr-only font-semibold tracking-tight text-ink sm:not-sr-only">{site.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="relative flex items-center gap-1" data-nav-list>
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={`${prefix}#${item.id}`}
+                data-nav-link={item.id}
+                class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted transition-colors hover:text-ink aria-[current=true]:text-ink"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <span
+          data-nav-indicator
+          aria-hidden="true"
+          class="pointer-events-none absolute bottom-1.5 left-0 h-px w-0 bg-ink opacity-0 transition-[transform,width,opacity] duration-300 ease-[var(--ease-out-soft)]"
+        ></span>
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={site.resume} class="btn btn-secondary hidden !min-h-10 !px-3.5 !text-sm sm:inline-flex" target="_blank" rel="noopener">
+        <Icon name="file" size={16} />
+        Résumé<span class="sr-only"> (PDF, opens in a new tab)</span>
+      </a>
+      <ThemeToggle />
+      <button
+        type="button"
+        class="group inline-flex size-11 items-center justify-center rounded-lg border border-line text-ink md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-button
+      >
+        <span class="sr-only" data-menu-label>Open menu</span>
+        <Icon name="menu" class="group-aria-expanded:hidden" />
+        <Icon name="close" class="hidden group-aria-expanded:block" />
+      </button>
+    </div>
+  </div>
+
+  <span aria-hidden="true" class="scroll-progress pointer-events-none absolute inset-x-0 bottom-[-1px] h-0.5 bg-gradient-to-r from-accent to-[var(--accent-2)]"></span>
+
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden border-t border-line bg-bg md:hidden" data-mobile-nav>
+    <ul class="container-page flex flex-col py-3">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={`${prefix}#${item.id}`} class="flex min-h-12 items-center border-b border-line text-lg font-medium text-ink last:border-0">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={site.resume} class="flex min-h-12 items-center gap-2 text-lg font-medium text-ink" target="_blank" rel="noopener">
+          <Icon name="file" /> Résumé (PDF)
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  /* Border on scroll */
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const onScroll = () => header?.setAttribute('data-scrolled', String(window.scrollY > 8));
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Mobile menu */
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  const setOpen = (open: boolean, returnFocus = false) => {
+    if (!button || !panel) return;
+    button.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('hidden', !open);
+    if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+    if (!open && returnFocus) button.focus();
+  };
+
+  button?.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') setOpen(false, true);
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  /* Active section indicator (home page only) */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+  const indicator = document.querySelector<HTMLElement>('[data-nav-indicator]');
+  const list = document.querySelector<HTMLElement>('[data-nav-list]');
+  const sections = links
+    .map((l) => document.getElementById(l.dataset['navLink'] ?? ''))
+    .filter((s): s is HTMLElement => s !== null);
+
+  const activate = (id: string | null) => {
+    let active: HTMLAnchorElement | undefined;
+    links.forEach((l) => {
+      const on = l.dataset['navLink'] === id;
+      if (on) {
+        l.setAttribute('aria-current', 'true');
+        active = l;
+      } else {
+        l.removeAttribute('aria-current');
+      }
+    });
+    if (!indicator || !list) return;
+    if (!active) {
+      indicator.style.opacity = '0';
+      return;
+    }
+    const a = active.getBoundingClientRect();
+    const base = list.getBoundingClientRect();
+    indicator.style.width = `${a.width - 24}px`;
+    indicator.style.transform = `translateX(${a.left - base.left + 12}px)`;
+    indicator.style.opacity = '1';
+  };
+
+  if (sections.length) {
+    const visible = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+        const best = [...visible.entries()].filter(([, r]) => r > 0).sort((x, y) => y[1] - x[1])[0];
+        activate(best ? best[0] : null);
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.01, 0.25, 0.5, 1] },
+    );
+    sections.forEach((s) => observer.observe(s));
+  }
+</script>

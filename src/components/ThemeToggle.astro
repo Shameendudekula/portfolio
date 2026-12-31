@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex size-11 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+  aria-label="Switch colour theme"
+  aria-pressed="false"
+>
+  <Icon name="moon" class="dark:hidden" />
+  <Icon name="sun" class="hidden dark:block" />
+</button>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+
+  const sync = () => {
+    const dark = root.classList.contains('dark');
+    buttons.forEach((b) => {
+      b.setAttribute('aria-pressed', String(dark));
+      b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  };
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      root.classList.add('theme-transition');
+      const dark = !root.classList.contains('dark');
+      root.classList.toggle('dark', dark);
+      try {
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      } catch {
+        /* storage unavailable: the choice lasts for this page only */
+      }
+      sync();
+      window.setTimeout(() => root.classList.remove('theme-transition'), 320);
+    }),
+  );
+
+  sync();
+</script>

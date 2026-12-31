@@ -1,0 +1,51 @@
+---
+import type { Evidence } from '../data/projects';
+
+interface Props {
+  items: Evidence[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+
+/* Values that start with a number count up when they scroll into view. The
+   real value is always in the accessible text; the animated copy is hidden. */
+const parse = (value: string) => {
+  const m = /^(\d[\d,]*)(.*)$/.exec(value);
+  if (!m || m[1] === undefined) return null;
+  return { n: Number(m[1].replace(/,/g, '')), suffix: m[2] ?? '' };
+};
+---
+
+<dl class:list={['grid grid-cols-1 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0', className]}>
+  {
+    items.map((item) => (
+      <div class="spotlight flex flex-col gap-1 px-4 py-3.5">
+        <dt class="order-2 text-[0.8125rem] leading-5 text-muted">{item.label}</dt>
+        <dd class="order-1 font-mono text-xl font-medium tracking-tight text-ink tabular-nums">
+          {(() => {
+            const parsed = parse(item.value);
+            if (!parsed) return item.value;
+            return (
+              <>
+                <span class="sr-only">{item.value}</span>
+                <span aria-hidden="true" data-count={parsed.n} data-suffix={parsed.suffix}>{item.value}</span>
+              </>
+            );
+          })()}
+        </dd>
+        <dd class="order-3">
+          <a
+            href={item.source.href}
+            class="font-mono text-[0.6875rem] text-subtle underline decoration-line-strong underline-offset-2 hover:text-ink hover:decoration-current"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source: {item.source.label}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </dd>
+      </div>
+    ))
+  }
+</dl>

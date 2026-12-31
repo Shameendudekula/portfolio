@@ -1,0 +1,15 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="container-page flex flex-col gap-4 py-10 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {site.name}. Built with Astro and Tailwind CSS.</p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+      <li><a class="hover:text-ink" href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a class="hover:text-ink" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a class="hover:text-ink" href={site.links.repo} target="_blank" rel="noopener noreferrer">Source of this site</a></li>
+    </ul>
+  </div>
+</footer>

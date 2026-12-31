@@ -1,0 +1,445 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import BrowserFrame from '../../components/BrowserFrame.astro';
+import EvidenceStrip from '../../components/EvidenceStrip.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import Icon from '../../components/Icon.astro';
+import TagList from '../../components/TagList.astro';
+import { flagshipProjects, type FlagshipProject } from '../../data/projects';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (() =>
+  flagshipProjects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: flagshipProjects[i - 1],
+      next: flagshipProjects[i + 1],
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: FlagshipProject;
+  prev: FlagshipProject | undefined;
+  next: FlagshipProject | undefined;
+}
+
+const { project: p, prev, next } = Astro.props;
+const cs = p.caseStudy;
+
+const toc = [
+  { id: 'problem', label: 'Problem & motivation' },
+  { id: 'objectives', label: 'Objectives' },
+  { id: 'architecture', label: 'System architecture' },
+  { id: 'implementation', label: 'Implementation' },
+  { id: 'decisions', label: 'Technical decisions' },
+  { id: 'challenges', label: 'Challenges & solutions' },
+  { id: 'testing', label: 'Testing & validation' },
+  { id: 'results', label: 'Verified results' },
+  { id: 'limitations', label: 'Limitations' },
+  { id: 'links', label: 'Repository & docs' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: p.name,
+    description: p.tagline,
+    codeRepository: p.repo,
+    programmingLanguage: p.stack.filter((s) => /python|typescript|javascript/i.test(s)),
+    author: { '@type': 'Person', name: site.name, url: site.url },
+    ...(p.demo ? { targetProduct: { '@type': 'SoftwareApplication', name: p.name, url: p.demo.href, applicationCategory: 'DeveloperApplication' } } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.url },
+      { '@type': 'ListItem', position: 2, name: p.name, item: `${site.url}/projects/${p.slug}/` },
+    ],
+  },
+];
+
+const n = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base title={`${p.name} case study`} description={p.seoDescription} type="article" jsonLd={jsonLd}>
+  <article aria-labelledby="case-title">
+    <!-- Header -->
+    <header class="relative isolate overflow-hidden border-b border-line">
+      <div class="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="container-page pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <nav aria-label="Breadcrumb">
+          <a href="/#work" class="link-arrow text-sm text-muted">
+            <Icon name="arrow-left" size={15} /> All work
+          </a>
+        </nav>
+
+        <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <p class="rise flex items-center gap-3" style="--d:0">
+              <span class="font-mono text-sm font-medium text-accent">{p.index}</span>
+              <span class="h-px w-8 bg-line-strong" aria-hidden="true"></span>
+              <span class="eyebrow">{p.domain}</span>
+            </p>
+            <h1 id="case-title" class="rise mt-4 text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-6xl" style="--d:1">{p.name}</h1>
+            <p class="rise mt-5 max-w-2xl text-lg leading-8 text-muted sm:text-xl sm:leading-9" style="--d:2">{p.tagline}</p>
+            <div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d:3">
+              <a href={p.repo} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                <Icon name="github" size={17} /> View source<span class="sr-only"> on GitHub (opens in a new tab)</span>
+              </a>
+              {
+                p.demo && (
+                  <a href={p.demo.href} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+                    {p.demo.label}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                    <Icon name="arrow-up-right" size={16} class="icon-shift-diag" />
+                  </a>
+                )
+              }
+            </div>
+          </div>
+          <div class="rise space-y-4 lg:col-span-5 lg:pt-2" style="--d:3">
+            <div class="card p-5">
+              <p class="eyebrow">Technology</p>
+              <TagList items={p.stack} label={`${p.name} technology stack`} class="mt-3" />
+            </div>
+            <div class="flex gap-3 rounded-[var(--radius-card)] border border-line bg-accent-soft p-5 text-sm leading-6 text-ink">
+              <Icon name="info" class="mt-0.5 text-accent" />
+              <p><span class="font-semibold">Scope.</span> {p.scopeNote}</p>
+            </div>
+            {p.disclosure && <p class="px-1 text-[0.8125rem] leading-5 text-subtle">{p.disclosure}</p>}
+          </div>
+        </div>
+
+        <EvidenceStrip items={p.evidence} class="rise mt-10" />
+      </div>
+    </header>
+
+    <div class="container-page py-12 sm:py-16">
+      <BrowserFrame shot={p.cover} eager showCaption label={p.frameLabel} sizes="(min-width: 1216px) 1152px, 100vw" vt={`shot-${p.slug}`} />
+    </div>
+
+    <!-- Body -->
+    <div class="container-page grid grid-cols-1 gap-12 pb-20 lg:grid-cols-12 lg:gap-16">
+      <aside class="hidden lg:col-span-3 lg:block">
+        <nav aria-label="Case study sections" class="sticky top-24">
+          <p class="eyebrow">On this page</p>
+          <ol class="mt-4 space-y-0.5 border-l border-line" data-toc>
+            {
+              toc.map((item, i) => (
+                <li>
+                  <a
+                    href={`#${item.id}`}
+                    data-toc-link={item.id}
+                    class="-ml-px flex gap-3 border-l border-transparent py-1.5 pl-4 text-sm text-subtle transition-colors hover:text-ink aria-[current=true]:border-ink aria-[current=true]:text-ink"
+                  >
+                    <span class="font-mono text-xs leading-5">{n(i)}</span>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 space-y-16 lg:col-span-9 lg:space-y-20">
+        <section id="problem" aria-labelledby="problem-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">01</p>
+          <h2 id="problem-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Problem & motivation</h2>
+          <div class="prose-body mt-5 max-w-3xl text-base leading-7 text-muted sm:text-[1.0625rem] sm:leading-8">
+            <p class="font-medium text-ink">{p.problem}</p>
+            {cs.motivation.map((para) => <p>{para}</p>)}
+          </div>
+        </section>
+
+        <section id="objectives" aria-labelledby="objectives-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">02</p>
+          <h2 id="objectives-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Objectives</h2>
+          <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {
+              cs.objectives.map((o, i) => (
+                <li class="card flex gap-4 p-5">
+                  <span class="font-mono text-xs leading-6 text-accent">{n(i)}</span>
+                  <span class="text-[0.9375rem] leading-6 text-ink">{o}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section id="architecture" aria-labelledby="architecture-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">03</p>
+          <h2 id="architecture-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">System architecture</h2>
+          <p class="mt-5 max-w-3xl text-base leading-7 text-muted sm:text-[1.0625rem] sm:leading-8">{cs.architecture.intro}</p>
+          <div class="card mt-8 p-5 sm:p-7">
+            <FlowDiagram title={cs.architecture.flowTitle} steps={cs.architecture.flow} />
+          </div>
+          <div class="mt-6 overflow-x-auto rounded-[var(--radius-card)] border border-line" role="region" aria-label={`Components of ${p.name}`} tabindex="0">
+            <table class="w-full min-w-[32rem] border-collapse text-left text-sm">
+              <caption class="sr-only">Main components of {p.name}</caption>
+              <thead class="bg-surface-2">
+                <tr>
+                  <th scope="col" class="w-1/3 px-4 py-3 font-mono text-xs font-medium tracking-wide text-subtle uppercase">Component</th>
+                  <th scope="col" class="px-4 py-3 font-mono text-xs font-medium tracking-wide text-subtle uppercase">Responsibility</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line bg-surface">
+                {
+                  cs.architecture.components.map((c) => (
+                    <tr>
+                      <th scope="row" class="px-4 py-3 align-top font-mono text-[0.8125rem] leading-6 font-medium text-ink">{c.name}</th>
+                      <td class="px-4 py-3 leading-6 text-muted">{c.role}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="implementation" aria-labelledby="implementation-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">04</p>
+          <h2 id="implementation-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Implementation</h2>
+          <ul class="mt-6 max-w-3xl space-y-4">
+            {
+              cs.implementation.map((item) => (
+                <li class="flex gap-3 text-base leading-7 text-muted">
+                  <span class="mt-3 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <h3 class="eyebrow mt-10">Full capability list</h3>
+          <ul class="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-2">
+            {
+              p.capabilities.map((c) => (
+                <li class="flex gap-2.5 text-[0.9375rem] leading-6 text-ink">
+                  <Icon name="check" size={16} class="mt-1 text-accent" />
+                  <span>{c}</span>
+                </li>
+              ))
+            }
+          </ul>
+          {
+            p.gallery.length > 0 && (
+              <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+                {p.gallery.map((shot) => (
+                  <BrowserFrame shot={shot} showCaption sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" />
+                ))}
+              </div>
+            )
+          }
+        </section>
+
+        <section id="decisions" aria-labelledby="decisions-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">05</p>
+          <h2 id="decisions-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Important technical decisions</h2>
+          <div class="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
+            {
+              cs.decisions.map((d) => (
+                <div class="bg-surface p-6">
+                  <h3 class="font-semibold text-ink">{d.title}</h3>
+                  <p class="mt-2 text-[0.9375rem] leading-6 text-muted">{d.detail}</p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section id="challenges" aria-labelledby="challenges-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">06</p>
+          <h2 id="challenges-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Challenges & solutions</h2>
+          <ul class="mt-6 space-y-3">
+            {
+              cs.challenges.map((c) => (
+                <li class="card grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:gap-8 sm:p-6">
+                  <div>
+                    <p class="eyebrow">Challenge</p>
+                    <p class="mt-1.5 text-[0.9375rem] leading-6 text-ink">{c.challenge}</p>
+                  </div>
+                  <div>
+                    <p class="eyebrow">Solution</p>
+                    <p class="mt-1.5 text-[0.9375rem] leading-6 text-muted">{c.solution}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="testing" aria-labelledby="testing-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">07</p>
+          <h2 id="testing-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Testing & validation</h2>
+          <p class="mt-5 max-w-3xl text-base leading-7 text-ink sm:text-[1.0625rem] sm:leading-8">{cs.testing.summary}</p>
+          <ul class="mt-6 max-w-3xl space-y-3">
+            {
+              cs.testing.points.map((t) => (
+                <li class="flex gap-2.5 text-base leading-7 text-muted">
+                  <Icon name="check" size={16} class="mt-1.5 text-ok" />
+                  <span>{t}</span>
+                </li>
+              ))
+            }
+          </ul>
+          {
+            cs.testing.notCovered && (
+              <div class="mt-6 max-w-3xl rounded-[var(--radius-card)] border border-dashed border-line-strong p-5">
+                <p class="eyebrow">Not covered by automated tests</p>
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  {cs.testing.notCovered.map((x) => (
+                    <li class="tag !whitespace-normal">{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </section>
+
+        <section id="results" aria-labelledby="results-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">08</p>
+          <h2 id="results-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Verified results</h2>
+          <p class="mt-5 max-w-3xl text-base leading-7 text-muted sm:text-[1.0625rem] sm:leading-8">{cs.results.intro}</p>
+          {
+            cs.results.tables.map((t) => (
+              <div class="mt-6 overflow-x-auto rounded-[var(--radius-card)] border border-line" role="region" aria-label={t.caption} tabindex="0">
+                <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+                  <caption class="border-b border-line bg-surface-2 px-4 py-3 text-left text-[0.8125rem] font-medium text-ink">{t.caption}</caption>
+                  <thead>
+                    <tr class="border-b border-line bg-surface">
+                      {t.head.map((h) => (
+                        <th scope="col" class="px-4 py-3 font-mono text-xs font-medium tracking-wide text-subtle uppercase">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-line bg-surface">
+                    {t.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) =>
+                          ci === 0 ? (
+                            <th scope="row" class="px-4 py-3 align-top leading-6 font-medium text-ink">
+                              {cell}
+                            </th>
+                          ) : (
+                            <td class="px-4 py-3 align-top leading-6 text-muted">{cell}</td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))
+          }
+          {
+            cs.results.notes.length > 0 && (
+              <ul class="mt-5 max-w-3xl space-y-2">
+                {cs.results.notes.map((note) => (
+                  <li class="flex gap-2 text-sm leading-6 text-subtle">
+                    <Icon name="info" size={15} class="mt-1" />
+                    <span>{note}</span>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </section>
+
+        <section id="limitations" aria-labelledby="limitations-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">09</p>
+          <h2 id="limitations-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Limitations</h2>
+          <ul class="mt-6 max-w-3xl divide-y divide-line border-y border-line">
+            {cs.limitations.map((l) => <li class="py-3 text-base leading-7 text-muted">{l}</li>)}
+          </ul>
+        </section>
+
+        <section id="links" aria-labelledby="links-h" class="reveal scroll-mt-24">
+          <p class="eyebrow">10</p>
+          <h2 id="links-h" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">Repository & documentation</h2>
+          <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {
+              cs.docs.map((d) => (
+                <li>
+                  <a
+                    href={d.href}
+                    class="card group flex min-h-14 items-center justify-between gap-4 px-5 py-4 font-medium text-ink transition-colors hover:border-line-strong"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {d.label}
+                    <span class="sr-only">(opens in a new tab)</span>
+                    <Icon name="arrow-up-right" size={16} class="text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- Prev / next -->
+    <nav aria-label="More case studies" class="border-t border-line">
+      <div class="container-page grid grid-cols-1 gap-px py-0 sm:grid-cols-2">
+        {
+          prev ? (
+            <a href={`/projects/${prev.slug}/`} class="group flex flex-col gap-1 py-8 sm:pr-8">
+              <span class="eyebrow flex items-center gap-2">
+                <Icon name="arrow-left" size={14} class="transition-transform group-hover:-translate-x-0.5" /> Previous · {prev.index}
+              </span>
+              <span class="text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">{prev.name}</span>
+            </a>
+          ) : (
+            <a href="/#work" class="group flex flex-col gap-1 py-8 sm:pr-8">
+              <span class="eyebrow flex items-center gap-2"><Icon name="arrow-left" size={14} /> Overview</span>
+              <span class="text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">All work</span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a href={`/projects/${next.slug}/`} class="group flex flex-col items-start gap-1 border-t border-line py-8 sm:items-end sm:border-t-0 sm:border-l sm:pl-8 sm:text-right">
+              <span class="eyebrow flex items-center gap-2">
+                Next · {next.index} <Icon name="arrow-right" size={14} class="transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span class="text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">{next.name}</span>
+            </a>
+          ) : (
+            <a href="/#more-projects" class="group flex flex-col items-start gap-1 border-t border-line py-8 sm:items-end sm:border-t-0 sm:border-l sm:pl-8 sm:text-right">
+              <span class="eyebrow flex items-center gap-2">More <Icon name="arrow-right" size={14} /></span>
+              <span class="text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">Other projects</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</Base>
+
+<script>
+  /* Highlight the section currently in view in the table of contents. */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  if (links.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          links.forEach((l) =>
+            l.dataset['tocLink'] === entry.target.id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'),
+          );
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    links.forEach((l) => {
+      const section = document.getElementById(l.dataset['tocLink'] ?? '');
+      if (section) observer.observe(section);
+    });
+  }
+</script>

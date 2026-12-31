@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { secondaryProjects } from '../data/projects';
+---
+
+<section id="more-projects" aria-labelledby="more-projects-title" class="border-t border-line bg-surface-2/50 py-20 sm:py-24">
+  <div class="container-page">
+    <SectionHeading
+      id="more-projects"
+      eyebrow="Other projects"
+      title="Earlier and smaller builds"
+      intro="Coursework, learning projects and earlier full-stack apps. Smaller in scope, but each one has a public repository or a documented write-up."
+    />
+    <ul class="reveal reveal-group grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {
+        secondaryProjects.map((p, i) => (
+          <li class="stagger-item spotlight flex flex-col bg-surface p-6" style={`--i:${i}`}>
+            <p class="eyebrow">{p.category}</p>
+            <h3 class="mt-2 text-lg font-semibold text-ink">{p.name}</h3>
+            <p class="mt-2 flex-1 text-[0.9375rem] leading-6 text-muted">{p.summary}</p>
+            <p class="mt-4 font-mono text-xs leading-5 text-subtle">{p.stack.join(' · ')}</p>
+            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {p.repo && (
+                <a href={p.repo} class="link-arrow" target="_blank" rel="noopener noreferrer">
+                  Code<span class="sr-only"> for {p.name} (opens in a new tab)</span>
+                  <Icon name="arrow-up-right" size={14} class="icon-shift-diag" />
+                </a>
+              )}
+              {p.demo && (
+                <a href={p.demo} class="link-arrow" target="_blank" rel="noopener noreferrer">
+                  Demo<span class="sr-only"> of {p.name} (opens in a new tab)</span>
+                  <Icon name="arrow-up-right" size={14} class="icon-shift-diag" />
+                </a>
+              )}
+              {p.note && <span class="text-subtle">{p.note}</span>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-5 text-sm text-subtle">Demos on free hosting tiers can take up to a minute to wake up.</p>
+  </div>
+</section>
